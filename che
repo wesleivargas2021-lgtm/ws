@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Checkout Demo (Seguro) — Deploy no GitHub Pages</title>
+  <style>
+    /* Estilo simples e limpo */
+    :root{--bg:#f6f7fb;--card:#fff;--accent:#0b74ff;--muted:#666}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:var(--bg); padding:28px}
+    .container{max-width:980px;margin:0 auto}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#6cc1ff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    .card{background:var(--card);padding:20px;border-radius:12px;box-shadow:0 6px 20px rgba(11,20,60,0.06);}
+    h1{margin:0;font-size:20px}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:18px}
+    .product{display:flex;gap:12px;align-items:center}
+    .product img{width:84px;height:84px;object-fit:cover;border-radius:8px}
+    .price{font-weight:700}
+    .muted{color:var(--muted);font-size:13px}
+    .cart-list{display:flex;flex-direction:column;gap:12px}
+    label{display:block;font-size:13px;margin-bottom:6px}
+    input[type=text], input[type=email], select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef}
+    .btn{background:var(--accent);color:#fff;padding:12px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .btn.secondary{background:#eef3ff;color:var(--accent);border:1px solid #d6e7ff}
+    footer{margin-top:14px;color:#888;font-size:13px}
+    .small{font-size:13px}
+    .success{background:#e6ffef;border:1px solid #baf3c7;padding:12px;border-radius:8px;color:#0a7a3a}
+    .warning{background:#fff7e6;border:1px solid #ffd59a;padding:12px;border-radius:8px;color:#a56b00}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">CB</div>
+      <div>
+        <h1>Checkout Demo (do bem)</h1>
+        <div class="muted">Exemplo seguro: simula fluxo de compra sem coletar dados reais.</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Área de produtos / checkout -->
+      <div class="card">
+        <h2 style="margin-top:0">Seu carrinho</h2>
+        <div id="cart" class="cart-list">
+          <!-- Itens são adicionados por JS -->
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+          <div class="muted">Total</div>
+          <div id="total" class="price">R$ 0,00</div>
+        </div>
+
+        <hr style="margin:16px 0;border:none;border-top:1px solid #f0f2f6">
+
+        <h3>Dados de entrega</h3>
+        <div style="display:grid;gap:10px;margin-top:8px">
+          <div>
+            <label>Nome completo</label>
+            <input id="name" type="text" placeholder="Seu nome" />
+          </div>
+          <div>
+            <label>E‑mail</label>
+            <input id="email" type="email" placeholder="seu@exemplo.com" />
+          </div>
+          <div style="display:flex;gap:8px">
+            <div style="flex:2">
+              <label>Endereço</label>
+              <input id="address" type="text" placeholder="Rua, número, bairro" />
+            </div>
+            <div style="flex:1">
+              <label>CEP</label>
+              <input id="cep" type="text" placeholder="00000-000" />
+            </div>
+          </div>
+        </div>
+
+        <hr style="margin:16px 0;border:none;border-top:1px solid #f0f2f6">
+
+        <h3>Pagamento (modo simulado)</h3>
+        <div class="muted small">Este demo NÃO coleta dados reais. Integre um gateway oficial (Stripe, Mercado Pago) no backend para pagamentos reais.</div>
+
+        <div style="margin-top:10px">
+          <label>Forma de pagamento</label>
+          <select id="method">
+            <option value="card">Cartão (simulado)</option>
+            <option value="pix">PIX (simulado)</option>
+            <option value="boleto">Boleto (simulado)</option>
+          </select>
+        </div>
+
+        <div id="cardArea" style="margin-top:10px">
+          <label>Número do cartão</label>
+          <input id="card" type="text" placeholder="0000 0000 0000 0000" />
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+          <button id="payBtn" class="btn">Pagar (simular)</button>
+          <button id="clearBtn" class="btn secondary">Limpar carrinho</button>
+        </div>
+
+        <div id="msg" style="margin-top:12px"></div>
+
+        <footer>
+          <div class="muted">Dica: para produção, NUNCA processe números reais de cartão no frontend sem usar o SDK seguro do provedor. Use servidores para criar intenções de pagamento e lidar com webhooks.</div>
+        </footer>
+      </div>
+
+      <!-- Sidebar: produtos e instruções -->
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <h3>Produtos</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+            <div class="product">
+              <img src="https://picsum.photos/seed/p1/400/400" alt="Produto A">
+              <div>
+                <div style="font-weight:700">Camiseta Exemplo</div>
+                <div class="muted small">Tamanho M · Algodão</div>
+                <div class="price">R$ 59,90</div>
+                <div style="margin-top:6px"><button class="btn secondary add" data-name="Camiseta Exemplo" data-price="59.90">Adicionar</button></div>
+              </div>
+            </div>
+
+            <div class="product">
+              <img src="https://picsum.photos/seed/p2/400/400" alt="Produto B">
+              <div>
+                <div style="font-weight:700">Fone Bluetooth</div>
+                <div class="muted small">1 ano de garantia</div>
+                <div class="price">R$ 149,90</div>
+                <div style="margin-top:6px"><button class="btn secondary add" data-name="Fone Bluetooth" data-price="149.90">Adicionar</button></div>
+              </div>
+            </div>
+
+            <div class="product">
+              <img src="https://picsum.photos/seed/p3/400/400" alt="Produto C">
+              <div>
+                <div style="font-weight:700">Mochila Urbana</div>
+                <div class="muted small">Leve e resistente</div>
+                <div class="price">R$ 199,90</div>
+                <div style="margin-top:6px"><button class="btn secondary add" data-name="Mochila Urbana" data-price="199.90">Adicionar</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Instruções de deploy</h3>
+          <ol class="small">
+            <li>Crie um repositório no GitHub e adicione este arquivo com o nome <code>index.html</code>.</li>
+            <li>Faça push para a branch <code>main</code>.</li>
+            <li>No repositório, vá em Settings → Pages e selecione a branch <code>main</code> (pasta /). Salve.</li>
+            <li>Em alguns minutos sua demo estará disponível em <code>https://<seu-usuario>.github.io/<seu-repo>/</code>.</li>
+          </ol>
+          <div class="muted small" style="margin-top:8px">Para pagar de verdade, conecte um gateway oficial no backend (Stripe, Mercado Pago, etc.) e siga as políticas do provedor.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Lógica simples do checkout demo (sem armazenamento de dados sensíveis)
+    const cart = [];
+    const cartEl = document.getElementById('cart');
+    const totalEl = document.getElementById('total');
+    const payBtn = document.getElementById('payBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const msg = document.getElementById('msg');
+    const method = document.getElementById('method');
+    const cardArea = document.getElementById('cardArea');
+
+    function formatBRL(v){
+      return 'R$ ' + Number(v).toFixed(2).replace('.',',');
+    }
+
+    function renderCart(){
+      cartEl.innerHTML = '';
+      let sum = 0;
+      cart.forEach((it, idx) => {
+        const item = document.createElement('div');
+        item.style.display = 'flex';
+        item.style.justifyContent = 'space-between';
+        item.style.alignItems = 'center';
+        item.style.gap = '10px';
+        item.innerHTML = `<div><strong>${it.name}</strong><div class='muted small'>Quantidade: ${it.qty}</div></div><div style='text-align:right'><div class='price'>${formatBRL(it.price*it.qty)}</div><button data-idx='${idx}' class='btn secondary remove' style='margin-top:6px'>Remover</button></div>`;
+        cartEl.appendChild(item);
+        sum += it.price*it.qty;
+      });
+      totalEl.textContent = formatBRL(sum);
+      attachRemove();
+    }
+
+    function attachRemove(){
+      document.querySelectorAll('.remove').forEach(btn => {
+        btn.addEventListener('click', (e)=>{
+          const idx = Number(btn.dataset.idx);
+          cart.splice(idx,1);
+          renderCart();
+        });
+      });
+    }
+
+    document.querySelectorAll('.add').forEach(btn => {
+      btn.addEventListener('click', ()=>{
+        const name = btn.dataset.name;
+        const price = Number(btn.dataset.price);
+        const found = cart.find(x=>x.name===name);
+        if(found) found.qty++;
+        else cart.push({name, price, qty:1});
+        renderCart();
+      });
+    });
+
+    clearBtn.addEventListener('click', ()=>{
+      cart.length = 0; renderCart(); msg.innerHTML='';
+    });
+
+    method.addEventListener('change', ()=>{
+      if(method.value === 'card') cardArea.style.display = 'block';
+      else cardArea.style.display = 'none';
+    });
+
+    payBtn.addEventListener('click', ()=>{
+      // Validações básicas
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const address = document.getElementById('address').value.trim();
+      if(!name || !email || !address){
+        msg.innerHTML = '<div class="warning">Preencha nome, e‑mail e endereço antes de pagar.</div>';
+        return;
+      }
+      if(cart.length === 0){
+        msg.innerHTML = '<div class="warning">Seu carrinho está vazio.</div>';
+        return;
+      }
+
+      // Simulação: não enviar dados de cartão para servidor
+      msg.innerHTML = '<div class="success">Pagamento simulado com sucesso! (isto é apenas um demo)</div>';
+
+      // Em produção: aqui você chamaria seu backend para criar um pagamento real.
+      // Exemplo seguro (conceito):
+      // 1) Frontend coleta apenas dados mínimos e chama seu backend (via HTTPS) com order info.
+      // 2) Backend usa SDK oficial do gateway (Stripe, Mercado Pago) para criar uma Payment Intent / Preference.
+      // 3) Backend devolve ao frontend um client_secret ou URL seguro do gateway.
+      // 4) Frontend completa a coleta com o SDK do provedor (ex.: Stripe Elements) — sem passar numeros de cartão pelo seu servidor.
+
+      // Após "pagamento", limpa carrinho
+      cart.length = 0; renderCart();
+    });
+
+    // Inicial render
+    renderCart();
+  </script>
+</body>
+</html>
